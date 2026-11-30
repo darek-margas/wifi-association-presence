@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.0b5 — Restart on a DAP-3662, second part (beta)
+
+- **Fixed: with b4, Restart on the DAP-3662 got past the login and then failed with
+  "auth_key cookie has no counter".** That AP encrypts its replay-guard cookie with the
+  password, where the DAP-2610 uses a hash of it. Library 0.15.4 tries both.
+
 ## 0.14.0b4 — Restart on a DAP-3662 (beta)
 
 - **Fixed: Restart on a D-Link DAP-3662 (firmware v2.01) failed with "web login

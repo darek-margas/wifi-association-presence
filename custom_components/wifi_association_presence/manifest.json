@@ -13,8 +13,8 @@
     "wifi_ap_associations"
   ],
   "requirements": [
-    "wifi-ap-associations==0.15.3"
+    "wifi-ap-associations==0.15.4"
   ],
   "single_config_entry": true,
-  "version": "0.14.0b4"
+  "version": "0.14.0b5"
 }
