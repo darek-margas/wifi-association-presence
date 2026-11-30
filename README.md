@@ -505,7 +505,8 @@ The full guide is in the [wiki](../../wiki/D-Link-DAP).
   the [wiki](../../wiki/D-Link-DAP#port-162-on-your-installation) for Container and Core).
 - **Restart** (beta, 0.14.0b1): a button on the AP's device page. It uses the AP's web
   interface (HTTP, port 80) with the same login, because the console's `reboot` fails
-  on firmware v2.06. Confirmed on a DAP-2610.
+  on firmware v2.06. Confirmed on a DAP-2610 (v2.06) and, from 0.14.0b5, a DAP-3662
+  (v2.01).
 
 ## Limitations
 
