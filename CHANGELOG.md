@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.14.0b4 — Restart on a DAP-3662 (beta)
+
+- **Fixed: Restart on a D-Link DAP-3662 (firmware v2.01) failed with "web login
+  rejected".** The AP salts its login page only for a session cookie like the one its
+  own page makes (10 lowercase letters), and the library sent another kind. The
+  DAP-2610 took either, which is why Studio restarted and Outdoor didn't. Library 0.15.3.
+
 ## 0.14.0b3 — a parked car no longer leaves and arrives when its sensor restarts (beta)
 
 Found in a review of the 0.13 and 0.14 code.
