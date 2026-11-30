@@ -121,6 +121,9 @@ Wi-Fi. A sensor over the parking space keeps it home, and says which spot it's i
 - **Height** tells a car from a ladder or a bin. **RSSI** tells which car: the strongest
   advert at the spot, if clearly ahead of the next. Once identified, a car stays in the
   spot until it's empty.
+- **Restarts don't move it.** A spot or presence sensor that stops reporting (its ESP32
+  reboots, or Home Assistant does) keeps the car for the grace period, and the visit
+  carries on with the same `arrived_at` (0.14.0).
 
 **What we use** (the photo): an ESP32-C3 Super Mini and an HC-SR04 ultrasonic sensor,
 looking down at the car from the garage door opener's rail. The ESP32 also scans the
@@ -240,6 +243,10 @@ sensors:
   reports it (see [what each type reports](#supported-access-points)). CPU and Memory are
   disabled by default: they change every poll, so each would be a recorder row per minute.
 - Real SSID names, also where the AP itself only shows an index (D-Link's "SSID index 3").
+- **Restart** button (Configuration) for D-Link DAP and OpenWrt: reboot a hung AP from
+  Home Assistant, or from an automation when its Clients count drops to 0 at a time
+  it shouldn't. Its clients ride out the minute it's gone on the grace period. Other
+  types: [Restart for more access points](#restart-for-more-access-points).
 
 
 ### Wi-Fi coverage
@@ -400,6 +407,7 @@ Leaving an access point's password empty keeps the current one.
 | Location | ✓ | — (no such setting) | — | — | — | ✓ (if set on the controller) | — | — |
 | CPU % | ✓ | — (only load averages) | ✓ | ✓ | — | — | ✓ | — |
 | Memory % | ✓ | ✓ | ✓ | ✓ | — | — | ✓ | — |
+| Restart button | ✓ (web interface) | ✓ (`reboot`) | — | — | — | — | — | — |
 | Login | SSH, password | SSH, password | the controller's: a local account | SSH, password | SSH, the controller's | the controller's: SSH (a parser view with five commands, see the [wiki](../../wiki/Cisco-Catalyst-9800); privilege 1 gives presence only), or SNMP v2c / v3 | the controller's: a local account | SNMP v2c / v3 |
 
 Sensors for details a type can't report are not created. No type gives clients' IP
@@ -464,8 +472,8 @@ The full guide is in the [wiki](../../wiki/OpenWrt).
 
 - Works with OpenWrt's standard hostapd (`wpad-basic-*`, `wpad-*`), which exposes every
   radio on ubus. Log in as `root` (or a user allowed to run `ubus`) with a password.
-- **Restart** (beta, 0.14.0b2): a button on the AP's device page, running `reboot` over
-  the same login. A user that isn't root needs to be allowed to run it.
+- **Restart**: a button on the AP's device page, running `reboot` over the same login.
+  A user that isn't root needs to be allowed to run it.
 - What you get depends on the release, as read from OpenWrt's hostapd source:
 
   | OpenWrt | Clients, band | Signal | SSID name |
@@ -503,10 +511,12 @@ The full guide is in the [wiki](../../wiki/D-Link-DAP).
 - Instant arrivals: set the DAP's **SNMP trap server** to Home Assistant's address. The
   integration listens on UDP 162 (nothing to do on Home Assistant OS and Supervised; see
   the [wiki](../../wiki/D-Link-DAP#port-162-on-your-installation) for Container and Core).
-- **Restart** (beta, 0.14.0b1): a button on the AP's device page. It uses the AP's web
-  interface (HTTP, port 80) with the same login, because the console's `reboot` fails
-  on firmware v2.06. Confirmed on a DAP-2610 (v2.06) and, from 0.14.0b5, a DAP-3662
-  (v2.01).
+- **Restart**: a button on the AP's device page. It uses the AP's web interface (HTTP,
+  port 80) with the same login, because the console's `reboot` fails on firmware v2.06.
+  The web interface must be reachable from Home Assistant (with **Limit Administrator**
+  on, allow its address). Confirmed on a DAP-2610 (v2.06) and a DAP-3662 (v2.01). Their
+  login pages differ in small ways, so another model may need a fix: if the button
+  fails, report the `Restarting access point ... failed` line from the log.
 
 ## Limitations
 
@@ -675,6 +685,37 @@ radio, and how redaction looks. Reports for supported models are kept in
 [`docs/ap-reports/`](docs/ap-reports) as reference data for driver and parser work.
 
 If your AP lists clients only in its web UI, say so in the issue.
+
+## Restart for more access points
+
+The Restart button exists for D-Link DAP and OpenWrt because we have those to test on.
+For the other types the code is small (a driver sets `RESTARTS = True` and implements
+`async_restart()`), but a restart can't be checked against a fake: someone has to
+press the button on a beta and see the AP go down and come back. D-Link showed why.
+The obvious ways, `reboot` on the console and SNMP's restart object, are both accepted
+and do nothing. The DAP-2610 and DAP-3662 then turned out to need two different fixes
+for the same web login.
+
+What we know or expect for each type, unconfirmed unless it says so:
+
+| Type | Likely way | Needs |
+|---|---|---|
+| MikroTik RouterOS | `/system reboot` over SSH | a user whose group has the `reboot` policy; whether it asks for confirmation in exec mode |
+| MikroTik CAP via CAPsMAN | not known yet: one CAP rebooted from the controller | how you do it today |
+| UniFi | the controller's device manager (`restart` for the AP's MAC) | an account allowed to manage devices, not View Only |
+| TP-Link Omada | the controller's reboot for the EAP | an account allowed to manage devices, not Viewer |
+| Cisco 9800 | `ap name <AP> reset` on the controller's console | a user allowed to run it; the parser view in the wiki doesn't |
+| TP-Link EAP, standalone | not known | its web interface or an SNMP object that really reboots it |
+
+Every one of these needs more than the read-only login the integration asks for today.
+The button would use the login you already gave, and fail with a clear message if it
+isn't allowed. You decide whether to give it more rights.
+
+If you can help, open an issue with:
+- how you restart that AP remotely today (the command or the controller action), and
+  whether it really rebooted (uptime back to seconds);
+- whether you can install a beta and press the button once it's there. That's the
+  whole test.
 
 ## Roadmap
 

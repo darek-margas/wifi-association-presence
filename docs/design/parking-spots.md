@@ -1,6 +1,6 @@
 # Design note: parking spots
 
-Status: **released in 0.13.0** (betas b1–b3); presence sensors from b2. Written 2026-11-23.
+Status: **released in 0.13.0** (betas b1–b3); presence sensors from b2. Restarts handled from 0.14.0. Written 2026-11-23.
 
 A car on the home Wi-Fi can be tracked by its Wi-Fi MAC like a phone, until it goes to sleep. On 23 November one of our Teslas was parked in the garage, and Tesla BLE Fleet had it in its spot. Its tracker here had been `not_home` since 12:23, when it went to sleep and dropped off the Wi-Fi.
 
@@ -48,7 +48,7 @@ New entities:
 - per parking car, **Parking**: `in_spot` (attribute `spot`), `outside` (home by Wi-Fi but in no spot), `away`, or `home` when a spot can't tell (its sensor is unavailable, or two cars are too close in RSSI);
 - per spot, **Occupant**: the car's name, `empty`, `other` (wrong height, or no car heard near it), or `unsure`.
 
-## Sensors that stop reporting (0.14.0b3)
+## Sensors that stop reporting (0.14.0)
 
 b1 to 0.14.0b2 treated an unavailable sensor as "the car isn't there". ESPHome devices are unavailable at every Home Assistant restart until they connect, and whenever the ESP32 restarts, so a sleeping car turned away and arrived again each time, and arrival automations fired.
 

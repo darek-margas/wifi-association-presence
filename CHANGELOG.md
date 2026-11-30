@@ -1,5 +1,55 @@
 # Changelog
 
+## 0.14.0 — restart an access point from Home Assistant; parked cars ride out restarts
+
+**Restart button.** D-Link DAP and OpenWrt access points get a **Restart** button on
+their device page (Configuration). The AP is gone for a minute or so; its clients ride
+it out on the grace period, as for any AP that can't be read. A failure says why in the
+dialog, and the log has `Restarting access point <name> failed: <reason>`.
+
+- **OpenWrt:** `reboot` over SSH, with the login the AP already uses. A user other than
+  root must be allowed to run it. Checked on OpenWrt 25.12.5 and 22.03.7.
+- **D-Link DAP:** through the AP's web interface (HTTP, port 80), with the same username
+  and password as the console. The console can't do it: on a DAP-2610 with firmware
+  v2.06, `reboot` prints `sh: can't open '/dev/null': Permission denied` and the AP stays
+  up, and SNMP's restart object takes the value and ignores it. So the integration logs
+  in the way the web page does and presses its Restart. Confirmed on a DAP-2610 (v2.06,
+  back in about 35 seconds) and a DAP-3662 (v2.01, back in about 20). The two models'
+  pages differ in two details, which took b4 and b5 to find; other DAP models may differ
+  again, and the error message says at which step.
+- A restart counts only once the AP stops answering. An AP that takes the command and
+  stays up is an error, not a success.
+- Other types don't have the button yet. If your AP has a way to reboot it remotely,
+  see [Restart for more access points](https://github.com/darek-margas/wifi-association-presence#restart-for-more-access-points).
+
+**Parking spots and presence sensors (from 0.13.0) no longer lose a sleeping car at a
+restart.** In 0.13.0 an unavailable sensor counted as "the car isn't there", and ESPHome
+devices are unavailable at every Home Assistant restart until they reconnect. So a
+sleeping car turned away and arrived again at each restart, and whenever its sensor's
+ESP32 rebooted, firing arrival automations.
+
+- A spot or presence sensor that stops reporting keeps its car for the grace period,
+  as a Wi-Fi device stays home while its access point can't be read.
+- The car in each spot and the visits' times are saved with the sightings, so a
+  restart continues the visit with the same `arrived_at`. Checked across two Home
+  Assistant restarts with one car asleep in the garage and one asleep on the driveway:
+  neither Parking sensor changed state, and both kept their arrival times. What was saved over an hour ago is
+  not taken up again, as the cars may have been swapped meanwhile.
+- `arrived_at` and `departed_at` no longer come from the presence sensor's
+  `last_changed`, which Home Assistant resets at every restart.
+- From Tesla BLE Fleet (the shared `parking.py`): a car's missed advert keeps its last
+  RSSI for 30 seconds, so a car driving in doesn't lose the spot to a weaker one on the
+  driveway; and a spot drops its car when that car is away and unheard while another is
+  clearly at the spot.
+- A car held by its spot or presence sensor stays available while no access point can
+  be read, as do its Parking, Access point and Area sensors.
+- The spot form refuses a height band that is upside down or above the floor distance.
+- Spots catch a sensor change made while the integration was starting, instead of at
+  the next poll.
+- Diagnostics list spots and cars, so two with the same name don't overwrite each other.
+
+Library 0.15.4. The betas below have the details step by step.
+
 ## 0.14.0b5 — Restart on a DAP-3662, second part (beta)
 
 - **Fixed: with b4, Restart on the DAP-3662 got past the login and then failed with
