@@ -56,7 +56,7 @@ Catalyst 9800** and **standalone TP-Link EAP**, and **TP-Link Omada** as experim
 [Supported access points](#supported-access-points) ·
 [Install](#installation) ·
 [Help add yours](#help-add-your-access-point) ·
-Early development, Home Assistant 2026.9+
+Early development, Home Assistant 2026.12+
 
 ## Why association, not ARP or MAC tables
 
@@ -340,7 +340,7 @@ type of an access point doesn't touch them.
 
 ## Installation
 
-Requires Home Assistant **2026.9** or newer.
+Requires Home Assistant **2026.12** or newer.
 
 **HACS:** click
 

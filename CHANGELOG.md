@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.14.1 — Home Assistant 2026.12
+
+**Requires Home Assistant 2026.12 or newer.** HACS won't offer this release on older
+versions; stay on 0.14.0 there.
+
+- 2026.12 turned `DeviceInfo` into a dataclass and logs a warning, three times at every
+  start, that the integration unpacks it (`DeviceInfo.keys()`), which stops working in
+  2027.12. Devices are now registered from plain keyword arguments, and the entities
+  get `DeviceInfo` built from the same fields. Device names, areas and identifiers are
+  unchanged.
+
 ## 0.14.0 — restart an access point from Home Assistant; parked cars ride out restarts
 
 **Restart button.** D-Link DAP and OpenWrt access points get a **Restart** button on

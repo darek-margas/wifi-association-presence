@@ -1,6 +1,6 @@
 {
   "name": "Wi-Fi Association Presence",
-  "homeassistant": "2026.9.0",
+  "homeassistant": "2026.12.0",
   "render_readme": true,
   "zip_release": true,
   "filename": "wifi_association_presence.zip"
