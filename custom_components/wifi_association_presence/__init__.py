@@ -13,7 +13,11 @@ from homeassistant.helpers.importlib import async_import_module
 
 from .const import CONF_OCCUPIED, DOMAIN, SUBENTRY_PARKING_SPOT, SUBENTRY_TRACKED_DEVICE
 from .coordinator import AssociationCoordinator, WifiAssociationConfigEntry
-from .entity import access_point_device_info, parking_spot_device_info, tracked_device_info
+from .entity import (
+    access_point_device_fields,
+    parking_spot_device_fields,
+    tracked_device_fields,
+)
 from .parking_spots import suggested_spot_area
 
 PLATFORMS = [Platform.BUTTON, Platform.DEVICE_TRACKER, Platform.SENSOR]
@@ -52,7 +56,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: WifiAssociationConfigEnt
             ):
                 device_registry.async_remove_device(stale.id)
             continue
-        info = access_point_device_info(coordinator, ap)
+        info = access_point_device_fields(coordinator, ap)
         if (
             not device_registry.async_get_device_by_identifier(
                 (DOMAIN, ap.subentry_id), entry.entry_id
@@ -71,10 +75,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: WifiAssociationConfigEnt
         device_registry.async_get_or_create(
             config_entry_id=entry.entry_id,
             config_subentry_id=subentry.subentry_id,
-            **tracked_device_info(subentry),
+            **tracked_device_fields(subentry),
         )
     for subentry in entry.get_subentries_of_type(SUBENTRY_PARKING_SPOT):
-        info = parking_spot_device_info(subentry)
+        info = parking_spot_device_fields(subentry)
         if not device_registry.async_get_device_by_identifier(
             (DOMAIN, subentry.subentry_id), entry.entry_id
         ) and (area := suggested_spot_area(hass, subentry.data[CONF_OCCUPIED])):
